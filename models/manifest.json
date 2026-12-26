@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0",
+  "generated_date": "2026-12-26",
+  "models": [
+    {
+      "id": "general",
+      "filename": "yolov8n.pt",
+      "path": "models/yolov8n.pt",
+      "bytes": 6549796,
+      "sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+      "task": "detect",
+      "pilot_status": "active",
+      "pilot_role": "Person detection (COCO class 0: 'person'); obstacle distance/bearing deferred",
+      "source": "Ultralytics official YOLOv8n COCO pretrained weights",
+      "licence": "AGPL-3.0 (Ultralytics) — verify commercial/pilot licensing terms before production distribution",
+      "provenance_verified": true,
+      "checkpoint_metadata": {
+        "ultralytics_version": "8.0.0.dev0",
+        "trained_date": "2022-12-30T00:12:08.084698",
+        "embedded_data": "coco.yaml"
+      },
+      "num_classes": 80,
+      "class_names": {
+        "0": "person", "1": "bicycle", "2": "car", "3": "motorcycle", "4": "airplane",
+        "5": "bus", "6": "train", "7": "truck", "8": "boat", "9": "traffic light",
+        "10": "fire hydrant", "11": "stop sign", "12": "parking meter", "13": "bench",
+        "14": "bird", "15": "cat", "16": "dog", "17": "horse", "18": "sheep", "19": "cow",
+        "20": "elephant", "21": "bear", "22": "zebra", "23": "giraffe", "24": "backpack",
+        "25": "umbrella", "26": "handbag", "27": "tie", "28": "suitcase", "29": "frisbee",
+        "30": "skis", "31": "snowboard", "32": "sports ball", "33": "kite", "34": "baseball bat",
+        "35": "baseball glove", "36": "skateboard", "37": "surfboard", "38": "tennis racket",
+        "39": "bottle", "40": "wine glass", "41": "cup", "42": "fork", "43": "knife",
+        "44": "spoon", "45": "bowl", "46": "banana", "47": "apple", "48": "sandwich",
+        "49": "orange", "50": "broccoli", "51": "carrot", "52": "hot dog", "53": "pizza",
+        "54": "donut", "55": "cake", "56": "chair", "57": "couch", "58": "potted plant",
+        "59": "bed", "60": "dining table", "61": "toilet", "62": "tv", "63": "laptop",
+        "64": "mouse", "65": "remote", "66": "keyboard", "67": "cell phone", "68": "microwave",
+        "69": "oven", "70": "toaster", "71": "sink", "72": "refrigerator", "73": "book",
+        "74": "clock", "75": "vase", "76": "scissors", "77": "teddy bear", "78": "hair drier",
+        "79": "toothbrush"
+      }
+    },
+    {
+      "id": "ppe",
+      "filename": "ppe_yolov8n.pt",
+      "path": "models/ppe_yolov8n.pt",
+      "bytes": 6227704,
+      "sha256": "31eccdc8317f0b65d6265807f687b50c88c91d81d039aeba13ad4e880ec21359",
+      "task": "detect",
+      "pilot_status": "active",
+      "pilot_role": "Primary PPE detector (positive & negative helmet, gloves, goggles, mask, shoes; NO vest/no_vest classes)",
+      "source": "UNKNOWN — embedded local path D:\\dev\\yolov5\\datasets\\PPEs-7/data.yaml; original author/dataset URL unrecorded",
+      "licence": "UNKNOWN — verify origin and dataset/weight licence before external distribution",
+      "provenance_verified": false,
+      "checkpoint_metadata": {
+        "ultralytics_version": "8.0.21",
+        "trained_date": "2023-01-29T12:44:30.856913",
+        "embedded_data": "D:\\dev\\yolov5\\datasets\\PPEs-7/data.yaml",
+        "serialization_note": "Legacy ultralytics.yolo module path; direct torch.load fails without Ultralytics compatibility unpickler"
+      },
+      "num_classes": 10,
+      "class_names": {
+        "0": "glove",
+        "1": "goggles",
+        "2": "helmet",
+        "3": "mask",
+        "4": "no_glove",
+        "5": "no_goggles",
+        "6": "no_helmet",
+        "7": "no_mask",
+        "8": "no_shoes",
+        "9": "shoes"
+      }
+    },
+    {
+      "id": "ppe_vest",
+      "filename": "ppe6_yolov8n.pt",
+      "path": "models/ppe6_yolov8n.pt",
+      "bytes": 5625014,
+      "sha256": "07172ef3ae9e256c40a1fb0ce3eefe5547d90170645aa73dded0fffc382cdb31",
+      "task": "detect",
+      "pilot_status": "active",
+      "pilot_role": "Secondary PPE detector (Vest, helmet, Gloves, goggles, mask, safety_shoe; positive classes only)",
+      "source": "UNKNOWN — embedded Colab path /content/drive/MyDrive/PPE_Dataset_new/data.yaml; original author/dataset URL unrecorded",
+      "licence": "UNKNOWN — verify origin and dataset/weight licence before external distribution",
+      "provenance_verified": false,
+      "checkpoint_metadata": {
+        "ultralytics_version": "8.3.0",
+        "trained_date": "2025-11-25T08:19:10.507954",
+        "embedded_data": "/content/drive/MyDrive/PPE_Dataset_new/data.yaml"
+      },
+      "num_classes": 6,
+      "class_names": {
+        "0": "Gloves",
+        "1": "Vest",
+        "2": "goggles",
+        "3": "helmet",
+        "4": "mask",
+        "5": "safety_shoe"
+      }
+    },
+    {
+      "id": "fire_smoke",
+      "filename": "fire_smoke_yolov8n.pt",
+      "path": "models/fire_smoke_yolov8n.pt",
+      "bytes": 6775651,
+      "sha256": "62f990f60e2383576b6a201da0f62464b2943ed07a6fad2817fb97e1dfca7cc8",
+      "task": "segment",
+      "pilot_status": "deferred",
+      "pilot_role": "Deferred for pilot per 4-week plan (Day 3 disables deferred detectors)",
+      "source": "UNKNOWN — embedded path data.yaml; original author/dataset URL unrecorded",
+      "licence": "UNKNOWN — verify origin and licence",
+      "provenance_verified": false,
+      "checkpoint_metadata": {
+        "ultralytics_version": "8.0.231",
+        "trained_date": "2024-01-26T13:53:15.216042",
+        "embedded_data": "data.yaml"
+      },
+      "num_classes": 1,
+      "class_names": {
+        "0": "fireorsmoke"
+      }
+    },
+    {
+      "id": "crack",
+      "filename": "crack_yolov8n.pt",
+      "path": "models/crack_yolov8n.pt",
+      "bytes": 6253795,
+      "sha256": "abdfa55f5f39f0d779fd34d4fefa142d8511065089d8b89b14c79ea5fd381514",
+      "task": "detect",
+      "pilot_status": "deferred",
+      "pilot_role": "Deferred for pilot per 4-week plan (Day 3 disables deferred detectors)",
+      "source": "UNKNOWN — embedded path /home/default/src/training/dataset_det/data.yaml; original author/dataset URL unrecorded",
+      "licence": "UNKNOWN — verify origin and licence",
+      "provenance_verified": false,
+      "checkpoint_metadata": {
+        "ultralytics_version": "8.3.73",
+        "trained_date": "2025-02-07T20:51:45.404992",
+        "embedded_data": "/home/default/src/training/dataset_det/data.yaml"
+      },
+      "num_classes": 1,
+      "class_names": {
+        "0": "crack"
+      }
+    }
+  ]
+}
