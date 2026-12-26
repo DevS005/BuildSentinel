@@ -1,0 +1,24 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & local TLS private keys/certs
+.env
+*.pem
+key.pem
+cert.pem
+
+# Generated test outputs
+demo_assets/test_input.jpg
+demo_assets/test_output_annotated.jpg
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

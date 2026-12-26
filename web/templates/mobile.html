@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>SERBot Mobile Cockpit | BuildSentinel</title>
+  <link rel="stylesheet" href="/static/css/mobile.css">
+</head>
+<body class="mobile-body">
+
+  <!-- Fullscreen Alert Flasher (Strobe on Critical Alerts) -->
+  <div id="alert-strobe" class="alert-strobe"></div>
+
+  <!-- Top Mobile Status Header -->
+  <header class="mobile-header">
+    <div class="header-left">
+      <div class="robot-pill">
+        <span class="status-dot pulse" id="conn-dot"></span>
+        <span class="robot-title" id="conn-title">SERBOT 4WD</span>
+      </div>
+      <div class="nav-directive-pill safe" id="directive-pill">
+        <span id="directive-text">PROCEED SAFE</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="score-circle" id="score-circle">
+        <span class="score-val" id="score-val">100</span>
+        <span class="score-lbl">SAFETY</span>
+      </div>
+      <div class="quick-icons">
+        <button id="btn-toggle-voice" class="icon-btn active" title="Toggle Voice Alerts">
+          🔊
+        </button>
+        <button id="btn-toggle-haptic" class="icon-btn active" title="Toggle Vibration">
+          📳
+        </button>
+        <button id="btn-toggle-torch" class="icon-btn" title="Toggle Flashlight">
+          💡
+        </button>
+        <button id="btn-switch-cam" class="icon-btn" title="Switch Camera">
+          🔄
+        </button>
+        <button id="btn-toggle-controls" class="icon-btn active" title="Toggle Robot Drive Pad">
+          🚗
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Viewfinder Container (Phone Camera / HUD Overlay) -->
+  <main class="viewfinder-container">
+    <!-- Real-time Phone Camera Feed -->
+    <video id="phone-camera" autoplay playsinline muted></video>
+
+    <!-- Fallback / Server Annotated Image View -->
+    <img id="processed-view" alt="Processed HUD" style="display: none;">
+
+    <!-- HTML5 AR HUD Overlay Canvas -->
+    <canvas id="overlay-canvas"></canvas>
+
+    <!-- Hidden Capture Canvas for Grabbing Video Frames -->
+    <canvas id="capture-canvas" style="display: none;"></canvas>
+
+    <!-- Mobile File Input for Universal 1-Tap Camera Capture Fallback -->
+    <input type="file" id="mobile-cam-input" accept="image/*" capture="environment" style="display: none;">
+
+    <!-- Camera Activation & Permission Guide Overlay -->
+    <div id="cam-permission-overlay" class="cam-overlay">
+      <div class="cam-overlay-card">
+        <div class="cam-icon-glow">📷</div>
+        <h3 id="cam-overlay-title">Camera Feed Standby</h3>
+        <p id="cam-overlay-desc">Tap below to grant camera access and activate SERBot's autonomous vision.</p>
+        
+        <button id="btn-request-cam" class="btn-activate-cam">
+          ACTIVATE REAR CAMERA
+        </button>
+
+        <div id="https-warning-box" class="https-box" style="display: none;">
+          <div class="https-badge">⚠️ BROWSER SECURITY NOTICE</div>
+          <p style="font-size: 11px; margin: 6px 0; color: #cbd5e1;">Mobile browsers require <strong>HTTPS</strong> to stream camera video over local Wi-Fi.</p>
+          <a id="btn-switch-https" href="" class="btn-https-link">
+            🔒 Switch to HTTPS (Port 5001)
+          </a>
+          <button id="btn-show-chrome-flag" class="btn-flag-guide">
+            Android Chrome 1-Min Flag Guide
+          </button>
+        </div>
+
+        <div style="margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+          <button id="btn-direct-snap" class="btn-sub-action">
+            📸 Snapshot Camera
+          </button>
+          <button id="btn-run-demo" class="btn-sub-action">
+            🧪 Run Seminar Demo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Critical Alert Banner -->
+    <div id="floating-alert-banner" class="floating-alert" style="display: none;">
+      <div class="alert-icon-box">⚠️</div>
+      <div class="alert-content">
+        <div class="alert-type-badge" id="alert-banner-type">CRITICAL HAZARD</div>
+        <div class="alert-message-text" id="alert-banner-msg">Worker Missing Helmet Detected!</div>
+      </div>
+      <button class="alert-dismiss-btn" id="btn-dismiss-alert">✕</button>
+    </div>
+
+    <!-- Pinhole Camera Target Reticle & Artificial Horizon -->
+    <div class="hud-reticle">
+      <div class="reticle-crosshair"></div>
+      <div class="reticle-range-ring ring-3m"><span>3.0m</span></div>
+      <div class="reticle-range-ring ring-2m"><span>2.0m</span></div>
+      <div class="reticle-range-ring ring-1m"><span>1.2m CRITICAL</span></div>
+      <div class="horizon-line" id="horizon-line"></div>
+    </div>
+
+    <!-- Viewport Status Badge (Camera mode & Latency) -->
+    <div class="cam-stats-bar">
+      <span id="cam-status-label">● LIVE REAR CAM</span>
+      <span>LATENCY: <strong id="mobile-latency">-- ms</strong></span>
+      <span>FPS: <strong id="mobile-fps">--</strong></span>
+      <span>IMU: <strong id="mobile-imu">0.08g</strong></span>
+    </div>
+
+    <!-- Active Camera Mode Switcher Overlay Bar -->
+    <div class="source-selector-bar">
+      <button id="btn-src-live" class="src-pill active">📷 Live Cam</button>
+      <button id="btn-src-snap" class="src-pill">📸 Snapshot</button>
+      <button id="btn-src-workers" class="src-pill demo-pill">👷 PPE Demo</button>
+      <button id="btn-src-hazard" class="src-pill demo-pill">🚧 Obstacle Demo</button>
+      <button id="btn-src-crack" class="src-pill demo-pill">🧱 Crack Demo</button>
+      <button id="btn-src-fire" class="src-pill demo-pill">🔥 Fire Demo</button>
+    </div>
+  </main>
+
+  <!-- 4WD Robot Car Control Station (Tactile Bottom Dock) -->
+  <section class="robot-control-dock" id="robot-dock">
+    <div class="dock-header">
+      <div class="dock-title">
+        <span>4WD DRIVE COCKPIT</span>
+        <span class="interlock-status" id="interlock-banner">INTERLOCK: READY</span>
+      </div>
+      <div class="speed-selector">
+        <button class="spd-btn" data-spd="30">30%</button>
+        <button class="spd-btn active" data-spd="60">60%</button>
+        <button class="spd-btn" data-spd="100">MAX</button>
+      </div>
+    </div>
+
+    <div class="control-grid">
+      <!-- Left Spin Button -->
+      <button class="drive-btn action-spin" id="btn-spin-left" data-dir="SPIN_LEFT">
+        <span class="btn-symbol">↺</span>
+        <span class="btn-lbl">SPIN L</span>
+      </button>
+
+      <!-- Forward Drive Button (Interlocked on Obstacle < 1.2m) -->
+      <button class="drive-btn action-fwd" id="btn-fwd" data-dir="FORWARD">
+        <span class="btn-symbol">▲</span>
+        <span class="btn-lbl">FORWARD</span>
+      </button>
+
+      <!-- Right Spin Button -->
+      <button class="drive-btn action-spin" id="btn-spin-right" data-dir="SPIN_RIGHT">
+        <span class="btn-symbol">↻</span>
+        <span class="btn-lbl">SPIN R</span>
+      </button>
+
+      <!-- Turn Left -->
+      <button class="drive-btn action-turn" id="btn-left" data-dir="LEFT">
+        <span class="btn-symbol">◀</span>
+        <span class="btn-lbl">LEFT</span>
+      </button>
+
+      <!-- Emergency Brake (Stop) -->
+      <button class="drive-btn action-stop" id="btn-stop" data-dir="STOP">
+        <span class="btn-symbol">🛑</span>
+        <span class="btn-lbl">BRAKE</span>
+      </button>
+
+      <!-- Turn Right -->
+      <button class="drive-btn action-turn" id="btn-right" data-dir="RIGHT">
+        <span class="btn-symbol">▶</span>
+        <span class="btn-lbl">RIGHT</span>
+      </button>
+
+      <div class="grid-spacer"></div>
+
+      <!-- Reverse -->
+      <button class="drive-btn action-rev" id="btn-rev" data-dir="REVERSE">
+        <span class="btn-symbol">▼</span>
+        <span class="btn-lbl">REVERSE</span>
+      </button>
+
+      <div class="grid-spacer"></div>
+    </div>
+  </section>
+
+  <!-- Seminar Diagnostics & Telemetry Drawer (Slide Up) -->
+  <footer class="mobile-drawer">
+    <div class="drawer-metrics">
+      <div class="d-metric">
+        <span class="d-label">WORKERS</span>
+        <span class="d-val" id="d-workers-cnt">0</span>
+      </div>
+      <div class="d-metric">
+        <span class="d-label">PPE VIOLATIONS</span>
+        <span class="d-val alert" id="d-ppe-cnt">0</span>
+      </div>
+      <div class="d-metric">
+        <span class="d-label">CLOSEST RANGE</span>
+        <span class="d-val" id="d-range-val">-- m</span>
+      </div>
+      <div class="d-metric">
+        <span class="d-label">PHONE TILT</span>
+        <span class="d-val" id="d-tilt-val">0°</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/mobile.js"></script>
+</body>
+</html>
+
